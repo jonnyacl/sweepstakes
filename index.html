@@ -179,7 +179,6 @@
   <button class="tab" onclick="switchTab('boot',this)">👟 Golden Boot</button>
   <button class="tab" onclick="switchTab('clean',this)">🧤 Clean Sheets</button>
   <button class="tab" onclick="switchTab('teams',this)">👥 Teams</button>
-  <button class="tab" onclick="switchTab('settings',this)">⚙️ Settings</button>
 </nav>
 
 <main>
@@ -243,73 +242,6 @@
     <div class="teams-grid" id="teams-grid"></div>
   </div>
 
-  <!-- SETTINGS -->
-  <div id="tab-settings" class="tab-content">
-
-    <div class="settings-card">
-      <div class="settings-title">Google Sheet URL</div>
-      <div class="settings-desc">
-        Paste your Google Apps Script web app URL below. The page fetches live data every 2 minutes automatically, or hit Refresh manually.
-      </div>
-      <div id="settings-alert"></div>
-      <label>Sheet URL</label>
-      <div class="input-row">
-        <input type="url" id="sheet-url-input" placeholder="https://script.google.com/macros/s/…/exec" />
-        <button class="btn btn-primary" onclick="saveAndFetch()">Save &amp; Sync</button>
-      </div>
-      <div class="last-sync" id="last-sync-settings"></div>
-
-      <div class="instructions">
-        <h3>Setup — Google Apps Script (one-time, ~2 minutes)</h3>
-        <ol>
-          <li>In your Google Sheet, set up the header row: <code>Team</code> <code>Player</code> <code>Stage</code> <code>Goals</code> <code>CleanSheets</code><br>
-            <span style="color:var(--muted)">Stage values: <code>TBD</code> · <code>Group</code> · <code>R32</code> · <code>R16</code> · <code>QF</code> · <code>SF</code> · <code>Final</code> · <code>Winner</code></span>
-          </li>
-          <li>Go to <strong>Extensions → Apps Script</strong> in your sheet</li>
-          <li>Delete any existing code and paste this:
-            <pre style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-top:8px;font-size:0.78rem;color:var(--accent);overflow-x:auto;line-height:1.6">function doGet() {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  const [headers, ...rows] = sheet.getDataRange().getValues();
-  const keys = headers.map(h => String(h).toLowerCase().replace(/\s+/g,''));
-  const data = rows.map(row =>
-    Object.fromEntries(keys.map((k,i) => [k, String(row[i]??'')]))
-  );
-  return ContentService
-    .createTextOutput(JSON.stringify(data))
-    .setMimeType(ContentService.MimeType.JSON);
-}</pre>
-          </li>
-          <li>Click <strong>Deploy → New deployment → Web app</strong></li>
-          <li>Set <em>Execute as</em>: <strong>Me</strong> &nbsp;·&nbsp; <em>Who has access</em>: <strong>Anyone</strong> &nbsp;·&nbsp; click <strong>Deploy</strong></li>
-          <li>Copy the <strong>Web app URL</strong> (starts with <code>https://script.google.com/macros/…</code>) and paste it above</li>
-        </ol>
-      </div>
-
-      <div class="sheet-preview">
-        <div class="sheet-preview-header">
-          <span>Example sheet layout</span>
-          <span style="color:var(--muted);font-weight:400">Row 1 = headers, rows 2–49 = teams</span>
-        </div>
-        <div style="overflow-x:auto;">
-          <table class="sheet-table">
-            <thead><tr><th>Team</th><th>Player</th><th>Stage</th><th>Goals</th><th>CleanSheets</th></tr></thead>
-            <tbody>
-              <tr><td class="col-team">France</td><td class="col-player">Alice</td><td class="col-stage">QF</td><td class="col-num">8</td><td class="col-num">3</td></tr>
-              <tr><td class="col-team">Brazil</td><td class="col-player">Bob</td><td class="col-stage">SF</td><td class="col-num">11</td><td class="col-num">4</td></tr>
-              <tr><td class="col-team">Argentina</td><td class="col-player">Charlie</td><td class="col-stage">Group</td><td class="col-num">3</td><td class="col-num">1</td></tr>
-              <tr><td class="col-team">England</td><td class="col-player">Diana</td><td class="col-stage">R16</td><td class="col-num">5</td><td class="col-num">2</td></tr>
-              <tr><td style="color:var(--muted)">…</td><td></td><td></td><td></td><td></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);">
-        <button class="btn btn-danger" onclick="clearData()" style="font-size:0.8rem;">Clear saved data</button>
-      </div>
-    </div>
-
-  </div>
 
 </main>
 
@@ -388,18 +320,12 @@ const STAGE_KEYS = ['tbd','group','r32','r16','qf','sf','final','winner'];
 
 // ─── APP STATE ─────────────────────────────────────────────────────────────
 
-let cfg = { sheetUrl: '', lastUpdated: null };
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbymlxD_W1x0iuS2Ef55YzcpYJOY0HGEpllbdmXK9fxBAU5P1q6y-oyjrgKKzdl7b0-A/exec';
+
+let lastUpdated = null;
 let players = [];   // [{ name, teams:[] }]
 let stats   = {};   // teamId -> { stage, goals, cleanSheets }
 let fetchError = null;
-
-function loadCfg() {
-  try { cfg = JSON.parse(localStorage.getItem('wc26_cfg') || '{}'); } catch(e) {}
-  cfg.sheetUrl    = cfg.sheetUrl    || '';
-  cfg.lastUpdated = cfg.lastUpdated || null;
-}
-
-function saveCfg() { localStorage.setItem('wc26_cfg', JSON.stringify(cfg)); }
 
 function normaliseStage(raw) {
   const key = (raw || '').toLowerCase().trim();
@@ -448,17 +374,13 @@ function processRows(rows) {
 }
 
 async function refresh() {
-  if (!cfg.sheetUrl) {
-    setFetchError('No Apps Script URL saved — go to Settings first.');
-    return;
-  }
   setStatus('loading', 'Syncing…');
   fetchError = null;
   try {
-    const res = await fetch(cfg.sheetUrl, { cache: 'no-cache' });
+    const res = await fetch(SHEET_URL, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`Apps Script returned HTTP ${res.status}`);
     const json = await res.json();
-    if (!Array.isArray(json)) throw new Error('Unexpected response format — check the script is deployed correctly');
+    if (!Array.isArray(json)) throw new Error('Unexpected response format');
     const rows = json.map(obj => {
       const out = {};
       Object.entries(obj).forEach(([k, v]) => {
@@ -466,11 +388,10 @@ async function refresh() {
       });
       return out;
     });
-    if (!rows.length) throw new Error('No data rows found — check the sheet has rows below the header');
+    if (!rows.length) throw new Error('No data rows found');
     processRows(rows);
-    cfg.lastUpdated = new Date().toISOString();
-    saveCfg();
-    setStatus('ok', `Synced ${timeAgo(cfg.lastUpdated)}`);
+    lastUpdated = new Date().toISOString();
+    setStatus('ok', `Synced ${timeAgo(lastUpdated)}`);
     renderAll();
   } catch(e) {
     fetchError = e.message;
@@ -529,15 +450,11 @@ function renderLeaderboard(containerId, metric, unit, prizes) {
   if (!el) return;
 
   if (fetchError) {
-    el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div>${fetchError}<br><br><a onclick="switchTab('settings',document.querySelectorAll('.tab')[5])">Go to Settings</a></div>`;
-    return;
-  }
-  if (!cfg.sheetUrl) {
-    el.innerHTML = noDataHtml('Paste your Google Sheet URL in <a onclick="switchTab(\'settings\',document.querySelectorAll(\'.tab\')[5])">Settings</a> to get started.');
+    el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div>${fetchError}</div>`;
     return;
   }
   if (!players.length) {
-    el.innerHTML = noDataHtml('Sheet connected — waiting for data. Make sure the Player column is filled in.');
+    el.innerHTML = noDataHtml('Waiting for data — make sure the Player column is filled in on the sheet.');
     return;
   }
 
@@ -571,9 +488,7 @@ function renderTeams() {
   if (!el) return;
 
   if (!players.length) {
-    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
-      <div class="icon">📋</div>Connect your sheet in <a onclick="switchTab('settings',document.querySelectorAll('.tab')[5])">Settings</a> and fill in the Player column to see team cards.
-    </div>`;
+    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">📋</div>Waiting for data — fill in the Player column on the sheet.</div>`;
     return;
   }
 
@@ -600,11 +515,9 @@ function renderTeams() {
 }
 
 function renderSyncTime() {
-  const t = cfg.lastUpdated ? `Last synced: ${timeAgo(cfg.lastUpdated)}` : '';
-  ['last-sync-overall','last-sync-settings'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = t;
-  });
+  const t = lastUpdated ? `Last synced: ${timeAgo(lastUpdated)}` : '';
+  const el = document.getElementById('last-sync-overall');
+  if (el) el.textContent = t;
 }
 
 function renderAll() {
@@ -616,51 +529,6 @@ function renderAll() {
   renderSyncTime();
 }
 
-// ─── SETTINGS ──────────────────────────────────────────────────────────────
-
-function renderSettings() {
-  const input = document.getElementById('sheet-url-input');
-  if (input) input.value = cfg.sheetUrl || '';
-  renderSyncTime();
-}
-
-async function saveAndFetch() {
-  const input = document.getElementById('sheet-url-input');
-  const url   = (input?.value || '').trim();
-  if (!url) { showSettingsAlert('error', 'Please enter a URL.'); return; }
-  if (!url.includes('script.google.com/macros')) {
-    showSettingsAlert('error', 'That doesn\'t look like an Apps Script URL. It should start with https://script.google.com/macros/…');
-    return;
-  }
-  cfg.sheetUrl = url;
-  saveCfg();
-  showSettingsAlert('info', 'Fetching data…');
-  await refresh();
-  if (fetchError) {
-    showSettingsAlert('error', fetchError);
-  } else {
-    showSettingsAlert('ok', `Connected! Found ${players.length} players across ${Object.values(stats).filter(s=>s.stage!=='tbd').length || '48'} teams.`);
-  }
-}
-
-function showSettingsAlert(type, msg) {
-  const el = document.getElementById('settings-alert');
-  if (!el) return;
-  const cls = type === 'ok' ? 'alert-ok' : type === 'error' ? 'alert-err' : 'alert-info';
-  el.innerHTML = `<div class="alert ${cls}">ℹ️ ${msg}</div>`;
-}
-
-function clearData() {
-  if (!confirm('Clear sheet URL and all cached data?')) return;
-  cfg = { sheetUrl:'', lastUpdated:null };
-  players = []; stats = {}; fetchError = null;
-  saveCfg();
-  renderSettings();
-  renderAll();
-  setStatus('', 'Not connected');
-  document.getElementById('settings-alert').innerHTML = '';
-}
-
 // ─── TABS ──────────────────────────────────────────────────────────────────
 
 function switchTab(name, btn) {
@@ -668,29 +536,17 @@ function switchTab(name, btn) {
   document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
   document.getElementById('tab-' + name).classList.add('active');
   if (btn) btn.classList.add('active');
-  if (name === 'settings') renderSettings();
 }
 
 // ─── AUTO-REFRESH ──────────────────────────────────────────────────────────
 
-// Refresh every 2 minutes if a sheet is configured
-setInterval(() => { if (cfg.sheetUrl) refresh(); }, 2 * 60 * 1000);
-
-// Tick the "synced X ago" display every 30s
+setInterval(refresh, 2 * 60 * 1000);
 setInterval(renderSyncTime, 30_000);
 
 // ─── INIT ──────────────────────────────────────────────────────────────────
 
-loadCfg();
 ALL_TEAMS.forEach(t => { stats[t.id] = { stage:'tbd', goals:0, cleanSheets:0 }; });
-
-if (cfg.sheetUrl) {
-  setStatus('loading', 'Syncing…');
-  refresh();
-} else {
-  setStatus('', 'Not connected');
-  renderAll();
-}
+refresh();
 </script>
 
 </body>
