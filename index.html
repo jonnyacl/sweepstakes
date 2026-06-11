@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>World Cup 2026 Sweepstakes</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1f2937;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --gold: #f0b429;
+      --silver: #a0aec0;
+      --bronze: #cd7f32;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --red: #f85149;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    header {
+      background: linear-gradient(135deg, #1a2744 0%, #0d1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .header-inner { max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .header-title { display: flex; align-items: center; gap: 12px; }
+    .header-title .icon { font-size: 2rem; }
+    .header-title h1 { font-size: 1.4rem; font-weight: 700; }
+    .header-title p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .prize-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .prize-pill { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; font-size: 0.8rem; font-weight: 600; color: var(--gold); }
+    .sync-status { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--muted); }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+    .status-dot.ok  { background: var(--green); }
+    .status-dot.err { background: var(--red); }
+    .status-dot.loading { background: var(--gold); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    .tab-nav { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; overflow-x: auto; }
+    .tab-nav::-webkit-scrollbar { display: none; }
+    .tab { background: none; border: none; color: var(--muted); padding: 14px 20px; cursor: pointer; font-size: 0.9rem; font-weight: 500; white-space: nowrap; border-bottom: 2px solid transparent; transition: all 0.15s; }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .section-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+    .section-title { font-size: 1.1rem; font-weight: 700; }
+    .section-subtitle { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+
+    .leaderboard { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .lb-row { display: grid; grid-template-columns: 44px 1fr auto auto; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); gap: 12px; }
+    .lb-row:last-child { border-bottom: none; }
+    .lb-row:hover { background: rgba(255,255,255,0.02); }
+    .rank-badge { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; }
+    .rank-1 { background: linear-gradient(135deg, #ffd700, #f0b429); color: #000; }
+    .rank-2 { background: linear-gradient(135deg, #c0c0c0, #9ca3af); color: #000; }
+    .rank-3 { background: linear-gradient(135deg, #cd7f32, #b45309); color: #fff; }
+    .rank-n { background: var(--surface2); color: var(--muted); }
+    .lb-name { font-weight: 600; font-size: 0.95rem; }
+    .lb-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .lb-score { font-size: 1.3rem; font-weight: 700; color: var(--accent); text-align: right; }
+    .lb-score-unit { font-size: 0.7rem; color: var(--muted); text-align: right; }
+    .lb-prize { font-size: 0.85rem; font-weight: 700; color: var(--gold); background: rgba(240,180,41,0.1); border: 1px solid rgba(240,180,41,0.3); border-radius: 6px; padding: 4px 10px; text-align: center; min-width: 50px; }
+    .lb-prize-empty { min-width: 50px; }
+
+    .teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+    .player-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .player-card-header { background: var(--surface2); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .player-card-name { font-weight: 700; font-size: 1rem; }
+    .player-card-pts { font-size: 0.85rem; color: var(--accent); font-weight: 600; }
+    .team-list { padding: 4px 0; }
+    .team-item { display: flex; align-items: center; padding: 9px 16px; gap: 10px; border-bottom: 1px solid var(--border); }
+    .team-item:last-child { border-bottom: none; }
+    .team-flag { font-size: 1.3rem; line-height: 1; }
+    .team-name-text { flex: 1; font-size: 0.875rem; font-weight: 500; }
+    .tier-badge { font-size: 0.68rem; color: var(--muted); padding: 2px 5px; background: var(--surface2); border-radius: 4px; margin-right: 4px; }
+
+    .stage-badge { font-size: 0.72rem; font-weight: 600; padding: 2px 7px; border-radius: 5px; }
+    .stage-tbd    { background: rgba(139,148,158,0.15); color: var(--muted); }
+    .stage-group  { background: rgba(248,81,73,0.15);   color: var(--red); }
+    .stage-r32    { background: rgba(240,180,41,0.15);  color: #f0b429; }
+    .stage-r16    { background: rgba(240,180,41,0.25);  color: #f0b429; }
+    .stage-qf     { background: rgba(63,185,80,0.2);    color: var(--green); }
+    .stage-sf     { background: rgba(88,166,255,0.2);   color: var(--accent); }
+    .stage-final  { background: rgba(192,160,0,0.25);   color: var(--gold); }
+    .stage-winner { background: linear-gradient(135deg,rgba(255,215,0,0.25),rgba(255,165,0,0.25)); color: var(--gold); }
+
+    /* Settings */
+    .settings-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+    .settings-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .settings-desc { font-size: 0.85rem; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    input, select { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); font-size: 0.9rem; }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    .input-row { display: flex; gap: 8px; }
+    .input-row input { flex: 1; }
+
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: none; transition: opacity 0.15s; white-space: nowrap; }
+    .btn:hover { opacity: 0.85; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary  { background: var(--accent); color: #000; }
+    .btn-ghost    { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger   { background: var(--red); color: #fff; }
+
+    .instructions { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-top: 20px; }
+    .instructions h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+    .instructions ol { padding-left: 18px; }
+    .instructions li { font-size: 0.84rem; color: var(--muted); margin-bottom: 8px; line-height: 1.5; }
+    .instructions li strong { color: var(--text); }
+    .instructions code { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: 0.82rem; color: var(--accent); font-family: monospace; }
+
+    .sheet-preview { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-top: 20px; }
+    .sheet-preview-header { padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 0.8rem; font-weight: 600; color: var(--muted); display: flex; align-items: center; justify-content: space-between; }
+    .sheet-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; font-family: monospace; }
+    .sheet-table th { padding: 8px 12px; color: var(--accent); font-weight: 600; border-bottom: 1px solid var(--border); text-align: left; background: rgba(88,166,255,0.05); }
+    .sheet-table td { padding: 6px 12px; color: var(--muted); border-bottom: 1px solid rgba(48,54,61,0.5); }
+    .sheet-table tr:last-child td { border-bottom: none; }
+    .col-team { color: var(--text); }
+    .col-player { color: var(--green); }
+    .col-stage  { color: var(--gold); }
+    .col-num    { color: var(--accent); }
+
+    .alert { border-radius: 8px; padding: 12px 16px; font-size: 0.85rem; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px; }
+    .alert-info { background: rgba(88,166,255,0.1); border: 1px solid rgba(88,166,255,0.3); color: var(--accent); }
+    .alert-err  { background: rgba(248,81,73,0.1);  border: 1px solid rgba(248,81,73,0.3);  color: var(--red); }
+    .alert-ok   { background: rgba(63,185,80,0.1);  border: 1px solid rgba(63,185,80,0.3);  color: var(--green); }
+
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); font-size: 0.9rem; }
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .empty-state a { color: var(--accent); cursor: pointer; text-decoration: underline; }
+
+    .last-sync { font-size: 0.78rem; color: var(--muted); margin-top: 12px; }
+
+    @media (max-width: 600px) {
+      .lb-row { grid-template-columns: 40px 1fr auto; }
+      .lb-prize, .lb-prize-empty { display: none; }
+      .header-inner { flex-direction: column; align-items: flex-start; }
+      .input-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-title">
+      <span class="icon">🏆</span>
+      <div>
+        <h1>World Cup 2026 Sweepstakes</h1>
+        <p>USA · Canada · Mexico &nbsp;|&nbsp; 48 Teams &nbsp;|&nbsp; £40 Prize Pot</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="prize-pills">
+        <div class="prize-pill">🏆 £20 Winner</div>
+        <div class="prize-pill">⚽ £10 Goals</div>
+        <div class="prize-pill">👟 £10 Golden Boot</div>
+      </div>
+      <div class="sync-status">
+        <div class="status-dot" id="status-dot"></div>
+        <span id="status-text">Not connected</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="tab-nav">
+  <button class="tab active" onclick="switchTab('overall',this)">🏆 Overall</button>
+  <button class="tab" onclick="switchTab('goals',this)">⚽ Goals</button>
+  <button class="tab" onclick="switchTab('boot',this)">👟 Golden Boot</button>
+  <button class="tab" onclick="switchTab('clean',this)">🧤 Clean Sheets</button>
+  <button class="tab" onclick="switchTab('teams',this)">👥 Teams</button>
+  <button class="tab" onclick="switchTab('settings',this)">⚙️ Settings</button>
+</nav>
+
+<main>
+
+  <!-- OVERALL -->
+  <div id="tab-overall" class="tab-content active">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Overall Standings</div>
+        <div class="section-subtitle">Points by how far each team progresses · Prize: £20</div>
+      </div>
+      <button class="btn btn-ghost" onclick="refresh()" id="refresh-btn-overall">↻ Refresh</button>
+    </div>
+    <div id="alert-overall"></div>
+    <div class="leaderboard" id="lb-overall"></div>
+    <div class="last-sync" id="last-sync-overall"></div>
+  </div>
+
+  <!-- GOALS -->
+  <div id="tab-goals" class="tab-content">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Goals Machine</div>
+        <div class="section-subtitle">Total goals scored across all 6 teams · Prize: £10</div>
+      </div>
+      <button class="btn btn-ghost" onclick="refresh()">↻ Refresh</button>
+    </div>
+    <div class="leaderboard" id="lb-goals"></div>
+  </div>
+
+  <!-- GOLDEN BOOT -->
+  <div id="tab-boot" class="tab-content">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Golden Boot</div>
+        <div class="section-subtitle">Highest single-team goal tally from your 6 teams · Prize: £10</div>
+      </div>
+      <button class="btn btn-ghost" onclick="refresh()">↻ Refresh</button>
+    </div>
+    <div class="leaderboard" id="lb-boot"></div>
+  </div>
+
+  <!-- CLEAN SHEETS -->
+  <div id="tab-clean" class="tab-content">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Clean Sheet Trophy</div>
+        <div class="section-subtitle">Total clean sheets across all 6 teams · Bragging rights only</div>
+      </div>
+      <button class="btn btn-ghost" onclick="refresh()">↻ Refresh</button>
+    </div>
+    <div class="leaderboard" id="lb-clean"></div>
+  </div>
+
+  <!-- TEAMS -->
+  <div id="tab-teams" class="tab-content">
+    <div class="section-header">
+      <div class="section-title">All Teams</div>
+      <button class="btn btn-ghost" onclick="refresh()">↻ Refresh</button>
+    </div>
+    <div class="teams-grid" id="teams-grid"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="tab-settings" class="tab-content">
+
+    <div class="settings-card">
+      <div class="settings-title">Google Sheet URL</div>
+      <div class="settings-desc">
+        Paste your Google Apps Script web app URL below. The page fetches live data every 2 minutes automatically, or hit Refresh manually.
+      </div>
+      <div id="settings-alert"></div>
+      <label>Sheet URL</label>
+      <div class="input-row">
+        <input type="url" id="sheet-url-input" placeholder="https://script.google.com/macros/s/…/exec" />
+        <button class="btn btn-primary" onclick="saveAndFetch()">Save &amp; Sync</button>
+      </div>
+      <div class="last-sync" id="last-sync-settings"></div>
+
+      <div class="instructions">
+        <h3>Setup — Google Apps Script (one-time, ~2 minutes)</h3>
+        <ol>
+          <li>In your Google Sheet, set up the header row: <code>Team</code> <code>Player</code> <code>Stage</code> <code>Goals</code> <code>CleanSheets</code><br>
+            <span style="color:var(--muted)">Stage values: <code>TBD</code> · <code>Group</code> · <code>R32</code> · <code>R16</code> · <code>QF</code> · <code>SF</code> · <code>Final</code> · <code>Winner</code></span>
+          </li>
+          <li>Go to <strong>Extensions → Apps Script</strong> in your sheet</li>
+          <li>Delete any existing code and paste this:
+            <pre style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-top:8px;font-size:0.78rem;color:var(--accent);overflow-x:auto;line-height:1.6">function doGet() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const [headers, ...rows] = sheet.getDataRange().getValues();
+  const keys = headers.map(h => String(h).toLowerCase().replace(/\s+/g,''));
+  const data = rows.map(row =>
+    Object.fromEntries(keys.map((k,i) => [k, String(row[i]??'')]))
+  );
+  return ContentService
+    .createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          </li>
+          <li>Click <strong>Deploy → New deployment → Web app</strong></li>
+          <li>Set <em>Execute as</em>: <strong>Me</strong> &nbsp;·&nbsp; <em>Who has access</em>: <strong>Anyone</strong> &nbsp;·&nbsp; click <strong>Deploy</strong></li>
+          <li>Copy the <strong>Web app URL</strong> (starts with <code>https://script.google.com/macros/…</code>) and paste it above</li>
+        </ol>
+      </div>
+
+      <div class="sheet-preview">
+        <div class="sheet-preview-header">
+          <span>Example sheet layout</span>
+          <span style="color:var(--muted);font-weight:400">Row 1 = headers, rows 2–49 = teams</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="sheet-table">
+            <thead><tr><th>Team</th><th>Player</th><th>Stage</th><th>Goals</th><th>CleanSheets</th></tr></thead>
+            <tbody>
+              <tr><td class="col-team">France</td><td class="col-player">Alice</td><td class="col-stage">QF</td><td class="col-num">8</td><td class="col-num">3</td></tr>
+              <tr><td class="col-team">Brazil</td><td class="col-player">Bob</td><td class="col-stage">SF</td><td class="col-num">11</td><td class="col-num">4</td></tr>
+              <tr><td class="col-team">Argentina</td><td class="col-player">Charlie</td><td class="col-stage">Group</td><td class="col-num">3</td><td class="col-num">1</td></tr>
+              <tr><td class="col-team">England</td><td class="col-player">Diana</td><td class="col-stage">R16</td><td class="col-num">5</td><td class="col-num">2</td></tr>
+              <tr><td style="color:var(--muted)">…</td><td></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);">
+        <button class="btn btn-danger" onclick="clearData()" style="font-size:0.8rem;">Clear saved data</button>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+// ─── STATIC TEAM DATA ──────────────────────────────────────────────────────
+
+const ALL_TEAMS = [
+  { id:'france',      name:'France',        flag:'🇫🇷', tier:1 },
+  { id:'brazil',      name:'Brazil',        flag:'🇧🇷', tier:1 },
+  { id:'argentina',   name:'Argentina',     flag:'🇦🇷', tier:1 },
+  { id:'england',     name:'England',       flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', tier:1 },
+  { id:'spain',       name:'Spain',         flag:'🇪🇸', tier:1 },
+  { id:'germany',     name:'Germany',       flag:'🇩🇪', tier:1 },
+  { id:'portugal',    name:'Portugal',      flag:'🇵🇹', tier:1 },
+  { id:'netherlands', name:'Netherlands',   flag:'🇳🇱', tier:1 },
+
+  { id:'belgium',     name:'Belgium',       flag:'🇧🇪', tier:2 },
+  { id:'uruguay',     name:'Uruguay',       flag:'🇺🇾', tier:2 },
+  { id:'colombia',    name:'Colombia',      flag:'🇨🇴', tier:2 },
+  { id:'italy',       name:'Italy',         flag:'🇮🇹', tier:2 },
+  { id:'croatia',     name:'Croatia',       flag:'🇭🇷', tier:2 },
+  { id:'denmark',     name:'Denmark',       flag:'🇩🇰', tier:2 },
+  { id:'usa',         name:'USA',           flag:'🇺🇸', tier:2, host:true },
+  { id:'mexico',      name:'Mexico',        flag:'🇲🇽', tier:2, host:true },
+
+  { id:'morocco',     name:'Morocco',       flag:'🇲🇦', tier:3 },
+  { id:'japan',       name:'Japan',         flag:'🇯🇵', tier:3 },
+  { id:'senegal',     name:'Senegal',       flag:'🇸🇳', tier:3 },
+  { id:'switzerland', name:'Switzerland',   flag:'🇨🇭', tier:3 },
+  { id:'austria',     name:'Austria',       flag:'🇦🇹', tier:3 },
+  { id:'turkey',      name:'Turkey',        flag:'🇹🇷', tier:3 },
+  { id:'serbia',      name:'Serbia',        flag:'🇷🇸', tier:3 },
+  { id:'south_korea', name:'South Korea',   flag:'🇰🇷', tier:3 },
+
+  { id:'ecuador',     name:'Ecuador',       flag:'🇪🇨', tier:4 },
+  { id:'canada',      name:'Canada',        flag:'🇨🇦', tier:4, host:true },
+  { id:'australia',   name:'Australia',     flag:'🇦🇺', tier:4 },
+  { id:'poland',      name:'Poland',        flag:'🇵🇱', tier:4 },
+  { id:'hungary',     name:'Hungary',       flag:'🇭🇺', tier:4 },
+  { id:'romania',     name:'Romania',       flag:'🇷🇴', tier:4 },
+  { id:'ukraine',     name:'Ukraine',       flag:'🇺🇦', tier:4 },
+  { id:'iran',        name:'Iran',          flag:'🇮🇷', tier:4 },
+
+  { id:'saudi_arabia',name:'Saudi Arabia',  flag:'🇸🇦', tier:5 },
+  { id:'ivory_coast', name:'Ivory Coast',   flag:'🇨🇮', tier:5 },
+  { id:'nigeria',     name:'Nigeria',       flag:'🇳🇬', tier:5 },
+  { id:'czech',       name:'Czech Republic',flag:'🇨🇿', tier:5 },
+  { id:'scotland',    name:'Scotland',      flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', tier:5 },
+  { id:'slovakia',    name:'Slovakia',      flag:'🇸🇰', tier:5 },
+  { id:'paraguay',    name:'Paraguay',      flag:'🇵🇾', tier:5 },
+  { id:'egypt',       name:'Egypt',         flag:'🇪🇬', tier:5 },
+
+  { id:'bolivia',     name:'Bolivia',       flag:'🇧🇴', tier:6 },
+  { id:'venezuela',   name:'Venezuela',     flag:'🇻🇪', tier:6 },
+  { id:'cameroon',    name:'Cameroon',      flag:'🇨🇲', tier:6 },
+  { id:'ghana',       name:'Ghana',         flag:'🇬🇭', tier:6 },
+  { id:'tunisia',     name:'Tunisia',       flag:'🇹🇳', tier:6 },
+  { id:'panama',      name:'Panama',        flag:'🇵🇦', tier:6 },
+  { id:'costa_rica',  name:'Costa Rica',    flag:'🇨🇷', tier:6 },
+  { id:'new_zealand', name:'New Zealand',   flag:'🇳🇿', tier:6 },
+];
+
+const STAGE_LABELS  = { tbd:'TBD', group:'Group', r32:'Rd of 32', r16:'Rd of 16', qf:'QF', sf:'SF', final:'Final', winner:'🏆 Winner' };
+const STAGE_POINTS  = { tbd:0, group:0, r32:5, r16:10, qf:20, sf:35, final:50, winner:100 };
+const STAGE_ALIASES = {
+  '':0, 'tbd':0, '-':0,
+  'group':1, 'group stage':1, 'groups':1, 'gs':1,
+  'r32':2, 'round of 32':2, 'rd of 32':2, 'round 32':2, 'ro32':2,
+  'r16':3, 'round of 16':3, 'rd of 16':3, 'last 16':3, 'round 16':3, 'ro16':3,
+  'qf':4, 'quarter-final':4, 'quarter final':4, 'quarters':4, 'quarterfinal':4,
+  'sf':5, 'semi-final':5, 'semi final':5, 'semis':5, 'semifinal':5,
+  'final':6, 'runner-up':6, 'runner up':6, 'runnerup':6,
+  'winner':7, 'champion':7, '🏆':7,
+};
+const STAGE_KEYS = ['tbd','group','r32','r16','qf','sf','final','winner'];
+
+// ─── APP STATE ─────────────────────────────────────────────────────────────
+
+let cfg = { sheetUrl: '', lastUpdated: null };
+let players = [];   // [{ name, teams:[] }]
+let stats   = {};   // teamId -> { stage, goals, cleanSheets }
+let fetchError = null;
+
+function loadCfg() {
+  try { cfg = JSON.parse(localStorage.getItem('wc26_cfg') || '{}'); } catch(e) {}
+  cfg.sheetUrl    = cfg.sheetUrl    || '';
+  cfg.lastUpdated = cfg.lastUpdated || null;
+}
+
+function saveCfg() { localStorage.setItem('wc26_cfg', JSON.stringify(cfg)); }
+
+function normaliseStage(raw) {
+  const key = (raw || '').toLowerCase().trim();
+  const idx = STAGE_ALIASES[key];
+  return STAGE_KEYS[idx ?? 0] || 'tbd';
+}
+
+function findTeam(rawName) {
+  const n = rawName.trim().toLowerCase();
+  return ALL_TEAMS.find(t =>
+    t.name.toLowerCase() === n ||
+    t.id === n ||
+    t.id === n.replace(/\s+/g, '_') ||
+    t.name.toLowerCase().replace(/\s+/g, '') === n.replace(/\s+/g, '')
+  );
+}
+
+function processRows(rows) {
+  const newStats   = {};
+  const playerMap  = {}; // name -> teams[]
+
+  ALL_TEAMS.forEach(t => { newStats[t.id] = { stage:'tbd', goals:0, cleanSheets:0 }; });
+
+  rows.forEach(row => {
+    // Accept flexible column names
+    const teamName   = row.team || row.name || row.country || '';
+    const playerName = row.player || row.owner || row.person || '';
+    const stage      = normaliseStage(row.stage || row.progress || row.round || '');
+    const goals      = Math.max(0, parseInt(row.goals || row.goalsscored || row.scored || '0') || 0);
+    const cs         = Math.max(0, parseInt(row.cleansheets || row.cleansheet || row.cs || '0') || 0);
+
+    const team = findTeam(teamName);
+    if (!team) return;
+
+    newStats[team.id] = { stage, goals, cleanSheets: cs };
+
+    const pn = playerName.trim();
+    if (pn && pn !== '-' && pn.toLowerCase() !== 'tbd' && pn.toLowerCase() !== 'unassigned') {
+      if (!playerMap[pn]) playerMap[pn] = [];
+      playerMap[pn].push(team.id);
+    }
+  });
+
+  stats   = newStats;
+  players = Object.entries(playerMap).map(([name, teams]) => ({ name, teams }));
+}
+
+async function refresh() {
+  if (!cfg.sheetUrl) {
+    setFetchError('No Apps Script URL saved — go to Settings first.');
+    return;
+  }
+  setStatus('loading', 'Syncing…');
+  fetchError = null;
+  try {
+    const res = await fetch(cfg.sheetUrl, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`Apps Script returned HTTP ${res.status}`);
+    const json = await res.json();
+    if (!Array.isArray(json)) throw new Error('Unexpected response format — check the script is deployed correctly');
+    const rows = json.map(obj => {
+      const out = {};
+      Object.entries(obj).forEach(([k, v]) => {
+        out[k.toLowerCase().replace(/[\s_-]+/g, '')] = String(v ?? '').trim();
+      });
+      return out;
+    });
+    if (!rows.length) throw new Error('No data rows found — check the sheet has rows below the header');
+    processRows(rows);
+    cfg.lastUpdated = new Date().toISOString();
+    saveCfg();
+    setStatus('ok', `Synced ${timeAgo(cfg.lastUpdated)}`);
+    renderAll();
+  } catch(e) {
+    fetchError = e.message;
+    setStatus('err', 'Sync failed');
+    renderAll();
+  }
+}
+
+// ─── STATUS ────────────────────────────────────────────────────────────────
+
+function setStatus(type, text) {
+  const dot  = document.getElementById('status-dot');
+  const span = document.getElementById('status-text');
+  dot.className = 'status-dot' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : type === 'loading' ? ' loading' : '');
+  span.textContent = text || '';
+}
+
+function setFetchError(msg) {
+  fetchError = msg;
+  setStatus('err', 'Sync failed');
+  renderAll();
+}
+
+function timeAgo(iso) {
+  if (!iso) return '';
+  const diff = Math.floor((Date.now() - new Date(iso)) / 1000);
+  if (diff < 5)   return 'just now';
+  if (diff < 60)  return `${diff}s ago`;
+  if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+  return new Date(iso).toLocaleTimeString();
+}
+
+// ─── SCORING ───────────────────────────────────────────────────────────────
+
+function pScore(player, metric) {
+  if (!player.teams.length) return 0;
+  if (metric === 'overall') return player.teams.reduce((s,id) => s + (STAGE_POINTS[stats[id]?.stage] || 0), 0);
+  if (metric === 'goals')   return player.teams.reduce((s,id) => s + (stats[id]?.goals || 0), 0);
+  if (metric === 'boot')    return Math.max(0, ...player.teams.map(id => stats[id]?.goals || 0));
+  if (metric === 'clean')   return player.teams.reduce((s,id) => s + (stats[id]?.cleanSheets || 0), 0);
+  return 0;
+}
+
+function ranked(metric) {
+  return [...players].map(p => ({ ...p, score: pScore(p, metric) })).sort((a,b) => b.score - a.score);
+}
+
+// ─── RENDER ────────────────────────────────────────────────────────────────
+
+function noDataHtml(msg) {
+  return `<div class="empty-state"><div class="icon">📋</div>${msg}</div>`;
+}
+
+function renderLeaderboard(containerId, metric, unit, prizes) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+
+  if (fetchError) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div>${fetchError}<br><br><a onclick="switchTab('settings',document.querySelectorAll('.tab')[5])">Go to Settings</a></div>`;
+    return;
+  }
+  if (!cfg.sheetUrl) {
+    el.innerHTML = noDataHtml('Paste your Google Sheet URL in <a onclick="switchTab(\'settings\',document.querySelectorAll(\'.tab\')[5])">Settings</a> to get started.');
+    return;
+  }
+  if (!players.length) {
+    el.innerHTML = noDataHtml('Sheet connected — waiting for data. Make sure the Player column is filled in.');
+    return;
+  }
+
+  el.innerHTML = ranked(metric).map((p, i) => {
+    const rank  = i + 1;
+    const rcls  = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'rank-n';
+    const prize = prizes[rank];
+    const flags = p.teams.map(id => {
+      const t  = ALL_TEAMS.find(t => t.id === id);
+      const st = stats[id];
+      const fade = (!st || st.stage === 'group') ? ' style="opacity:0.4"' : '';
+      return `<span${fade}>${t?.flag||''}</span>`;
+    }).join(' ');
+    return `<div class="lb-row">
+      <div class="rank-badge ${rcls}">${rank}</div>
+      <div>
+        <div class="lb-name">${p.name}</div>
+        <div class="lb-sub">${flags}</div>
+      </div>
+      <div>
+        <div class="lb-score">${p.score}</div>
+        <div class="lb-score-unit">${unit}</div>
+      </div>
+      ${prize ? `<div class="lb-prize">${prize}</div>` : `<div class="lb-prize-empty"></div>`}
+    </div>`;
+  }).join('');
+}
+
+function renderTeams() {
+  const el = document.getElementById('teams-grid');
+  if (!el) return;
+
+  if (!players.length) {
+    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="icon">📋</div>Connect your sheet in <a onclick="switchTab('settings',document.querySelectorAll('.tab')[5])">Settings</a> and fill in the Player column to see team cards.
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = players.map(p => {
+    const pts = pScore(p, 'overall');
+    const rows = p.teams.map(id => {
+      const t  = ALL_TEAMS.find(t => t.id === id);
+      const st = stats[id] || { stage:'tbd', goals:0, cleanSheets:0 };
+      return `<div class="team-item">
+        <span class="team-flag">${t?.flag||''}</span>
+        <span class="team-name-text">${t?.name||id}</span>
+        <span class="tier-badge">T${t?.tier||'?'}</span>
+        <span class="stage-badge stage-${st.stage}">${STAGE_LABELS[st.stage]||st.stage}</span>
+      </div>`;
+    }).join('');
+    return `<div class="player-card">
+      <div class="player-card-header">
+        <div class="player-card-name">${p.name}</div>
+        <div class="player-card-pts">${pts} pts</div>
+      </div>
+      <div class="team-list">${rows}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderSyncTime() {
+  const t = cfg.lastUpdated ? `Last synced: ${timeAgo(cfg.lastUpdated)}` : '';
+  ['last-sync-overall','last-sync-settings'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = t;
+  });
+}
+
+function renderAll() {
+  renderLeaderboard('lb-overall', 'overall', 'pts',   { 1:'£20' });
+  renderLeaderboard('lb-goals',   'goals',   'goals', { 1:'£10' });
+  renderLeaderboard('lb-boot',    'boot',    'goals', { 1:'£10' });
+  renderLeaderboard('lb-clean',   'clean',   'sheets', {});
+  renderTeams();
+  renderSyncTime();
+}
+
+// ─── SETTINGS ──────────────────────────────────────────────────────────────
+
+function renderSettings() {
+  const input = document.getElementById('sheet-url-input');
+  if (input) input.value = cfg.sheetUrl || '';
+  renderSyncTime();
+}
+
+async function saveAndFetch() {
+  const input = document.getElementById('sheet-url-input');
+  const url   = (input?.value || '').trim();
+  if (!url) { showSettingsAlert('error', 'Please enter a URL.'); return; }
+  if (!url.includes('script.google.com/macros')) {
+    showSettingsAlert('error', 'That doesn\'t look like an Apps Script URL. It should start with https://script.google.com/macros/…');
+    return;
+  }
+  cfg.sheetUrl = url;
+  saveCfg();
+  showSettingsAlert('info', 'Fetching data…');
+  await refresh();
+  if (fetchError) {
+    showSettingsAlert('error', fetchError);
+  } else {
+    showSettingsAlert('ok', `Connected! Found ${players.length} players across ${Object.values(stats).filter(s=>s.stage!=='tbd').length || '48'} teams.`);
+  }
+}
+
+function showSettingsAlert(type, msg) {
+  const el = document.getElementById('settings-alert');
+  if (!el) return;
+  const cls = type === 'ok' ? 'alert-ok' : type === 'error' ? 'alert-err' : 'alert-info';
+  el.innerHTML = `<div class="alert ${cls}">ℹ️ ${msg}</div>`;
+}
+
+function clearData() {
+  if (!confirm('Clear sheet URL and all cached data?')) return;
+  cfg = { sheetUrl:'', lastUpdated:null };
+  players = []; stats = {}; fetchError = null;
+  saveCfg();
+  renderSettings();
+  renderAll();
+  setStatus('', 'Not connected');
+  document.getElementById('settings-alert').innerHTML = '';
+}
+
+// ─── TABS ──────────────────────────────────────────────────────────────────
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name === 'settings') renderSettings();
+}
+
+// ─── AUTO-REFRESH ──────────────────────────────────────────────────────────
+
+// Refresh every 2 minutes if a sheet is configured
+setInterval(() => { if (cfg.sheetUrl) refresh(); }, 2 * 60 * 1000);
+
+// Tick the "synced X ago" display every 30s
+setInterval(renderSyncTime, 30_000);
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+
+loadCfg();
+ALL_TEAMS.forEach(t => { stats[t.id] = { stage:'tbd', goals:0, cleanSheets:0 }; });
+
+if (cfg.sheetUrl) {
+  setStatus('loading', 'Syncing…');
+  refresh();
+} else {
+  setStatus('', 'Not connected');
+  renderAll();
+}
+</script>
+
+</body>
+</html>
