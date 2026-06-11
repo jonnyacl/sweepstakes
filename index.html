@@ -249,59 +249,60 @@
 // ─── STATIC TEAM DATA ──────────────────────────────────────────────────────
 
 const ALL_TEAMS = [
-  { id:'france',      name:'France',        flag:'🇫🇷', tier:1 },
-  { id:'brazil',      name:'Brazil',        flag:'🇧🇷', tier:1 },
-  { id:'argentina',   name:'Argentina',     flag:'🇦🇷', tier:1 },
-  { id:'england',     name:'England',       flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', tier:1 },
-  { id:'spain',       name:'Spain',         flag:'🇪🇸', tier:1 },
-  { id:'germany',     name:'Germany',       flag:'🇩🇪', tier:1 },
-  { id:'portugal',    name:'Portugal',      flag:'🇵🇹', tier:1 },
-  { id:'netherlands', name:'Netherlands',   flag:'🇳🇱', tier:1 },
-
-  { id:'belgium',     name:'Belgium',       flag:'🇧🇪', tier:2 },
-  { id:'uruguay',     name:'Uruguay',       flag:'🇺🇾', tier:2 },
-  { id:'colombia',    name:'Colombia',      flag:'🇨🇴', tier:2 },
-  { id:'italy',       name:'Italy',         flag:'🇮🇹', tier:2 },
-  { id:'croatia',     name:'Croatia',       flag:'🇭🇷', tier:2 },
-  { id:'denmark',     name:'Denmark',       flag:'🇩🇰', tier:2 },
-  { id:'usa',         name:'USA',           flag:'🇺🇸', tier:2, host:true },
-  { id:'mexico',      name:'Mexico',        flag:'🇲🇽', tier:2, host:true },
-
-  { id:'morocco',     name:'Morocco',       flag:'🇲🇦', tier:3 },
-  { id:'japan',       name:'Japan',         flag:'🇯🇵', tier:3 },
-  { id:'senegal',     name:'Senegal',       flag:'🇸🇳', tier:3 },
-  { id:'switzerland', name:'Switzerland',   flag:'🇨🇭', tier:3 },
-  { id:'austria',     name:'Austria',       flag:'🇦🇹', tier:3 },
-  { id:'turkey',      name:'Turkey',        flag:'🇹🇷', tier:3 },
-  { id:'serbia',      name:'Serbia',        flag:'🇷🇸', tier:3 },
-  { id:'south_korea', name:'South Korea',   flag:'🇰🇷', tier:3 },
-
-  { id:'ecuador',     name:'Ecuador',       flag:'🇪🇨', tier:4 },
-  { id:'canada',      name:'Canada',        flag:'🇨🇦', tier:4, host:true },
-  { id:'australia',   name:'Australia',     flag:'🇦🇺', tier:4 },
-  { id:'poland',      name:'Poland',        flag:'🇵🇱', tier:4 },
-  { id:'hungary',     name:'Hungary',       flag:'🇭🇺', tier:4 },
-  { id:'romania',     name:'Romania',       flag:'🇷🇴', tier:4 },
-  { id:'ukraine',     name:'Ukraine',       flag:'🇺🇦', tier:4 },
-  { id:'iran',        name:'Iran',          flag:'🇮🇷', tier:4 },
-
-  { id:'saudi_arabia',name:'Saudi Arabia',  flag:'🇸🇦', tier:5 },
-  { id:'ivory_coast', name:'Ivory Coast',   flag:'🇨🇮', tier:5 },
-  { id:'nigeria',     name:'Nigeria',       flag:'🇳🇬', tier:5 },
-  { id:'czech',       name:'Czech Republic',flag:'🇨🇿', tier:5 },
-  { id:'scotland',    name:'Scotland',      flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', tier:5 },
-  { id:'slovakia',    name:'Slovakia',      flag:'🇸🇰', tier:5 },
-  { id:'paraguay',    name:'Paraguay',      flag:'🇵🇾', tier:5 },
-  { id:'egypt',       name:'Egypt',         flag:'🇪🇬', tier:5 },
-
-  { id:'bolivia',     name:'Bolivia',       flag:'🇧🇴', tier:6 },
-  { id:'venezuela',   name:'Venezuela',     flag:'🇻🇪', tier:6 },
-  { id:'cameroon',    name:'Cameroon',      flag:'🇨🇲', tier:6 },
-  { id:'ghana',       name:'Ghana',         flag:'🇬🇭', tier:6 },
-  { id:'tunisia',     name:'Tunisia',       flag:'🇹🇳', tier:6 },
-  { id:'panama',      name:'Panama',        flag:'🇵🇦', tier:6 },
-  { id:'costa_rica',  name:'Costa Rica',    flag:'🇨🇷', tier:6 },
-  { id:'new_zealand', name:'New Zealand',   flag:'🇳🇿', tier:6 },
+  // Tier 1 — Elite
+  { id:'france',       name:'France',                    flag:'🇫🇷', tier:1 },
+  { id:'brazil',       name:'Brazil',                    flag:'🇧🇷', tier:1 },
+  { id:'argentina',    name:'Argentina',                 flag:'🇦🇷', tier:1 },
+  { id:'england',      name:'England',                   flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', tier:1 },
+  { id:'spain',        name:'Spain',                     flag:'🇪🇸', tier:1 },
+  { id:'germany',      name:'Germany',                   flag:'🇩🇪', tier:1 },
+  { id:'portugal',     name:'Portugal',                  flag:'🇵🇹', tier:1 },
+  { id:'netherlands',  name:'Netherlands',               flag:'🇳🇱', tier:1 },
+  // Tier 2 — Contenders
+  { id:'belgium',      name:'Belgium',                   flag:'🇧🇪', tier:2 },
+  { id:'colombia',     name:'Colombia',                  flag:'🇨🇴', tier:2 },
+  { id:'uruguay',      name:'Uruguay',                   flag:'🇺🇾', tier:2 },
+  { id:'morocco',      name:'Morocco',                   flag:'🇲🇦', tier:2 },
+  { id:'usa',          name:'USA',                       flag:'🇺🇸', tier:2, host:true },
+  { id:'mexico',       name:'Mexico',                    flag:'🇲🇽', tier:2, host:true },
+  { id:'japan',        name:'Japan',                     flag:'🇯🇵', tier:2 },
+  { id:'croatia',      name:'Croatia',                   flag:'🇭🇷', tier:2 },
+  // Tier 3 — Dark Horses
+  { id:'switzerland',  name:'Switzerland',               flag:'🇨🇭', tier:3 },
+  { id:'south_korea',  name:'South Korea',               flag:'🇰🇷', tier:3 },
+  { id:'senegal',      name:'Senegal',                   flag:'🇸🇳', tier:3 },
+  { id:'turkey',       name:'Turkey',                    flag:'🇹🇷', tier:3 },
+  { id:'ecuador',      name:'Ecuador',                   flag:'🇪🇨', tier:3 },
+  { id:'algeria',      name:'Algeria',                   flag:'🇩🇿', tier:3 },
+  { id:'norway',       name:'Norway',                    flag:'🇳🇴', tier:3 },
+  { id:'canada',       name:'Canada',                    flag:'🇨🇦', tier:3, host:true },
+  // Tier 4 — Solid
+  { id:'austria',      name:'Austria',                   flag:'🇦🇹', tier:4 },
+  { id:'scotland',     name:'Scotland',                  flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', tier:4 },
+  { id:'australia',    name:'Australia',                 flag:'🇦🇺', tier:4 },
+  { id:'paraguay',     name:'Paraguay',                  flag:'🇵🇾', tier:4 },
+  { id:'sweden',       name:'Sweden',                    flag:'🇸🇪', tier:4 },
+  { id:'south_africa', name:'South Africa',              flag:'🇿🇦', tier:4 },
+  { id:'ghana',        name:'Ghana',                     flag:'🇬🇭', tier:4 },
+  { id:'ivory_coast',  name:'Ivory Coast',               flag:'🇨🇮', tier:4 },
+  // Tier 5 — Mid-table
+  { id:'saudi_arabia', name:'Saudi Arabia',              flag:'🇸🇦', tier:5 },
+  { id:'tunisia',      name:'Tunisia',                   flag:'🇹🇳', tier:5 },
+  { id:'egypt',        name:'Egypt',                     flag:'🇪🇬', tier:5 },
+  { id:'czech',        name:'Czech Republic',            flag:'🇨🇿', tier:5 },
+  { id:'bosnia',       name:'Bosnia and Herzegovina',    flag:'🇧🇦', tier:5 },
+  { id:'panama',       name:'Panama',                    flag:'🇵🇦', tier:5 },
+  { id:'iran',         name:'Iran',                      flag:'🇮🇷', tier:5 },
+  { id:'iraq',         name:'Iraq',                      flag:'🇮🇶', tier:5 },
+  // Tier 6 — Underdogs
+  { id:'new_zealand',  name:'New Zealand',               flag:'🇳🇿', tier:6 },
+  { id:'cape_verde',   name:'Cape Verde',                flag:'🇨🇻', tier:6 },
+  { id:'dr_congo',     name:'DR Congo',                  flag:'🇨🇩', tier:6 },
+  { id:'uzbekistan',   name:'Uzbekistan',                flag:'🇺🇿', tier:6 },
+  { id:'jordan',       name:'Jordan',                    flag:'🇯🇴', tier:6 },
+  { id:'qatar',        name:'Qatar',                     flag:'🇶🇦', tier:6 },
+  { id:'haiti',        name:'Haiti',                     flag:'🇭🇹', tier:6 },
+  { id:'curacao',      name:'Curaçao',                   flag:'🇨🇼', tier:6 },
 ];
 
 const STAGE_LABELS  = { tbd:'TBD', group:'Group', r32:'Rd of 32', r16:'Rd of 16', qf:'QF', sf:'SF', final:'Final', winner:'🏆 Winner' };
@@ -333,14 +334,17 @@ function normaliseStage(raw) {
   return STAGE_KEYS[idx ?? 0] || 'tbd';
 }
 
+function norm(s) {
+  return String(s).toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]/g, '');
+}
+
 function findTeam(rawName) {
-  const n = rawName.trim().toLowerCase();
-  return ALL_TEAMS.find(t =>
-    t.name.toLowerCase() === n ||
-    t.id === n ||
-    t.id === n.replace(/\s+/g, '_') ||
-    t.name.toLowerCase().replace(/\s+/g, '') === n.replace(/\s+/g, '')
-  );
+  const n = norm(rawName);
+  const ALIASES = { 'turkiye':'turkey', 'unitedstates':'usa', 'czechia':'czechrepublic', 'congodr':'drcongo' };
+  const lookup = ALIASES[n] || n;
+  return ALL_TEAMS.find(t => norm(t.name) === lookup || norm(t.id) === lookup);
 }
 
 function processRows(rows) {
